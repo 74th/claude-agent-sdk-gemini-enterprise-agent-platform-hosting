@@ -74,10 +74,13 @@ class ChatViewModel:
         return self._service.get_run(session_id, run_id)
 
     def events_for_session(self, session_id: str) -> list[CommonChatEvent]:
-        events: list[ChatEvent] = []
+        events: list[CommonChatEvent] = []
         for run in self.runs(session_id):
-            events.extend(self._service.events(run.id))
-        return normalize_events(events)
+            # ``sequence`` is scoped to a run, so normalize each run before
+            # concatenating them. Sorting all events together would interleave
+            # separate prompts because every run starts at sequence zero.
+            events.extend(normalize_events(self._service.events(run.id)))
+        return events
 
     def history(self, session_id: str) -> list[CommonChatEvent]:
         events = self.events_for_session(session_id)

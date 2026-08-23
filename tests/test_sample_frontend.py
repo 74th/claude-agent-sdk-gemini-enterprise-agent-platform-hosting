@@ -365,6 +365,45 @@ def test_history_does_not_render_streamed_answer_again_as_final_result() -> None
     ]
 
 
+def test_history_preserves_order_across_follow_up_runs() -> None:
+    store = InMemoryChatStore()
+    view = ChatViewModel(ChatService(ControlClient(store, InMemoryExecutionBackend()), "user"))
+    session = view.create_session()
+    first = view.start(session, "first question", "first-key")
+    store.append_event(
+        ChatEvent(
+            id="first-answer",
+            run_id=first.id,
+            sequence=1,
+            type="final",
+            payload={"output": "first answer"},
+        )
+    )
+    store.claim_run(first.id, "test")
+    lease = store.acquire_reconciliation_lease(first.id, "test-holder")
+    assert lease is not None
+    store.reconcile_terminal(first.id, "test-holder", RunState.COMPLETED)
+    store.release_reconciliation_lease(first.id, "test-holder")
+
+    second = view.start(view.session(session.id), "second question", "second-key")
+    store.append_event(
+        ChatEvent(
+            id="second-answer",
+            run_id=second.id,
+            sequence=1,
+            type="final",
+            payload={"output": "second answer"},
+        )
+    )
+
+    assert [event.content for event in view.history(session.id)] == [
+        "first question",
+        "first answer",
+        "second question",
+        "second answer",
+    ]
+
+
 def test_streamlit_renders_metadata_for_final_and_error_events_without_zero_fill() -> None:
     run_id = uuid4()
     rendered = RecordingStreamlit()

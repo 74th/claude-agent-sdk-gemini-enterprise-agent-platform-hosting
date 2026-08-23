@@ -96,7 +96,7 @@ class ChatService:
 
     def history(self, session_id: str) -> list[CommonChatEvent]:
         """セッション内全 run の履歴を順序どおりに返す。"""
-        events: list[ChatEvent] = []
+        events: list[CommonChatEvent] = []
         runs: list[Run] = []
         cursor: str | None = None
         while True:
@@ -106,8 +106,11 @@ class ChatService:
                 break
             cursor = page.next_cursor
         for run in runs:
-            events.extend(self._client.list_events(run.id))
-        return normalize_events(events)
+            # Event sequence numbers restart at zero for every run. Normalize
+            # each run independently so follow-up prompts remain chronological
+            # when the session history is rendered.
+            events.extend(normalize_events(self._client.list_events(run.id)))
+        return events
 
     def stream(
         self,
