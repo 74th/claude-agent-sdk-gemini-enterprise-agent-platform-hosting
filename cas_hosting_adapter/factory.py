@@ -8,6 +8,11 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Literal, Protocol, cast
 
+from .agent_platform_backend import (
+    AgentPlatformBackend,
+    AgentPlatformQueryClient,
+    GoogleAgentPlatformRestQueryClient,
+)
 from .batch_backend import BatchClient, CloudBatchBackend, GoogleCloudBatchClient
 from .cloud_run_backend import CloudRunJobsBackend
 from .control_client import ControlClient
@@ -53,7 +58,7 @@ class GoogleCloudSettings:
     bucket_name: str
     job_name: str = "test-claudesdk-cloudrun"
     retention_days: int = DEFAULT_RETENTION_DAYS
-    execution_platform: Literal["cloud-run", "cloud-batch", "gke"] = "cloud-run"
+    execution_platform: Literal["cloud-run", "cloud-batch", "gke", "agent-platform"] = "cloud-run"
     image: str = ""
     job_service_account: str | None = None
     batch_job_id_prefix: str = "claude-agent"
@@ -75,14 +80,28 @@ class GoogleCloudSettings:
     gke_memory: str = "2Gi"
     gke_job_ttl_seconds: int = 3600
     gke_tolerations: tuple[GKEToleration, ...] = ()
+    agent_resource: str = ""
+    agent_identity: str | None = None
+    agent_service_account: str | None = None
+    agent_gateway: str | None = None
+    agent_gateway_policy: str | None = None
 
     @classmethod
-    def from_environment(
-        cls, environment: dict[str, str] | None = None
-    ) -> GoogleCloudSettings:
+    def from_environment(cls, environment: dict[str, str] | None = None) -> GoogleCloudSettings:
         """Parse and validate job configuration at the Cloud composition edge."""
 
         values = os.environ if environment is None else environment
+
+        # Agent Platform reserves GOOGLE_CLOUD_PROJECT and does not allow a
+        # release to inject it. The Vertex project setting is the same
+        # project and is explicitly supplied by the Agent Platform release.
+        project = values.get("ANTHROPIC_VERTEX_PROJECT_ID", "").strip() or values.get(
+            "GOOGLE_CLOUD_PROJECT", ""
+        ).strip()
+        if not project:
+            raise ValueError(
+                "GOOGLE_CLOUD_PROJECT or ANTHROPIC_VERTEX_PROJECT_ID must not be blank"
+            )
 
         def required(name: str) -> str:
             value = values.get(name, "").strip()
@@ -100,7 +119,7 @@ class GoogleCloudSettings:
             return value
 
         return cls(
-            project=required("GOOGLE_CLOUD_PROJECT"),
+            project=project,
             region=values.get("CLOUD_RUN_REGION", "us-central1"),
             firestore_database=required("FIRESTORE_DATABASE"),
             bucket_name=required("WORKSPACE_BUCKET"),
@@ -110,6 +129,8 @@ class GoogleCloudSettings:
             vertex_region=values.get("CLOUD_ML_REGION", "us-east5"),
             claude_model=values.get("CLAUDE_MODEL", "claude-haiku-4-5@20251001"),
             log_level=values.get("LOG_LEVEL", "INFO"),
+            execution_platform=values.get("EXECUTION_PLATFORM", "cloud-run"),  # type: ignore[arg-type]
+            agent_resource=values.get("AGENT_PLATFORM_AGENT_RESOURCE", ""),
         )
 
     def __post_init__(self) -> None:
@@ -126,15 +147,19 @@ class GoogleCloudSettings:
                 if self.execution_platform == "cloud-run"
                 else self.batch_job_id_prefix
                 if self.execution_platform == "cloud-batch"
-                else self.gke_cluster,
+                else self.gke_cluster
+                if self.execution_platform == "gke"
+                else self.agent_resource,
             )
         ):
             raise ValueError("Google Cloud settings must not be blank")
         expected = f"projects/{self.project}/locations/{self.region}/jobs/"
         if self.job_name.startswith("projects/") and not self.job_name.startswith(expected):
             raise ValueError("Cloud Run Job resource name must match project and region")
-        if self.execution_platform not in {"cloud-run", "cloud-batch", "gke"}:
-            raise ValueError("execution_platform must be cloud-run, cloud-batch, or gke")
+        if self.execution_platform not in {"cloud-run", "cloud-batch", "gke", "agent-platform"}:
+            raise ValueError(
+                "execution_platform must be cloud-run, cloud-batch, gke, or agent-platform"
+            )
         if self.batch_cpu_milli < 1 or self.batch_memory_mib < 1:
             raise ValueError("Batch CPU and memory must be positive")
         if not 1 <= self.task_timeout_seconds <= 86400:
@@ -148,6 +173,10 @@ class GoogleCloudSettings:
                 raise ValueError("GKE CPU and memory must not be blank")
             if not 1 <= self.gke_job_ttl_seconds <= 86400:
                 raise ValueError("gke_job_ttl_seconds must be between 1 and 86400")
+        if self.execution_platform == "agent-platform" and not self.agent_resource.startswith(
+            "projects/"
+        ):
+            raise ValueError("agent_resource is required for agent-platform")
         resolved_tolerations = tuple(self.gke_tolerations)
         if any(not isinstance(toleration, GKEToleration) for toleration in resolved_tolerations):
             raise ValueError("gke_tolerations must be GKEToleration values")
@@ -164,6 +193,7 @@ class GoogleCloudClients:
     executions: object | None = None
     batch: object | None = None
     kubernetes_batch: KubernetesBatchClient | None = None
+    agent_platform: AgentPlatformQueryClient | None = None
 
 
 @dataclass(frozen=True)
@@ -217,9 +247,7 @@ def create_google_cloud_job_composition(
     storage = cast(Any, clients.storage)
     bucket = storage.bucket(resolved.bucket_name)
     return GoogleCloudJobComposition(
-        chat_store=FirestoreChatStore(
-            clients.firestore, retention_days=resolved.retention_days
-        ),
+        chat_store=FirestoreChatStore(clients.firestore, retention_days=resolved.retention_days),
         workspace_store=GCSWorkspaceStore(bucket),
         runtime_policy=RuntimePolicy(
             question_timeout=float(resolved.question_timeout_seconds),
@@ -231,9 +259,34 @@ def create_google_cloud_job_composition(
     )
 
 
+def create_google_cloud_agent_platform_runtime(
+    settings: GoogleCloudSettings,
+    *,
+    agent_config: ClaudeAgentConfig | None = None,
+) -> Any:
+    """Compose the BYOC REST runtime from the same Firestore/GCS stores as Jobs."""
+    from .agent_platform_runtime import AgentPlatformRunService
+    from .google_adapters import GCSWorkspaceStore
+
+    clients = create_google_cloud_clients(settings)
+    storage = cast(Any, clients.storage)
+    return AgentPlatformRunService(
+        FirestoreChatStore(clients.firestore, retention_days=settings.retention_days),
+        GCSWorkspaceStore(storage.bucket(settings.bucket_name)),
+        agent_config=agent_config or ClaudeAgentConfig(model=settings.claude_model),
+        runtime_policy=RuntimePolicy(
+            question_timeout=float(settings.question_timeout_seconds),
+            max_runtime=timedelta(seconds=settings.task_timeout_seconds),
+            idle_timeout=timedelta(seconds=settings.task_timeout_seconds),
+            log_level=settings.log_level,
+        ),
+    )
+
+
 def create_google_cloud_clients(settings: GoogleCloudSettings) -> GoogleCloudClients:
     from google.cloud.firestore import Client as FirestoreClient
     from google.cloud.storage import Client as StorageClient  # type: ignore[import-untyped]
+
     clients = {
         "firestore": FirestoreClient(
             project=settings.project, database=settings.firestore_database
@@ -243,14 +296,21 @@ def create_google_cloud_clients(settings: GoogleCloudSettings) -> GoogleCloudCli
     if settings.execution_platform == "cloud-run":
         from google.cloud.run_v2 import ExecutionsClient, JobsClient
 
-        return GoogleCloudClients(
-            **clients, jobs=JobsClient(), executions=ExecutionsClient()
-        )
+        return GoogleCloudClients(**clients, jobs=JobsClient(), executions=ExecutionsClient())
     if settings.execution_platform == "gke":
         return GoogleCloudClients(
             **clients,
             kubernetes_batch=create_kubernetes_batch_client(
                 kubeconfig=settings.gke_kubeconfig, context=settings.gke_kube_context
+            ),
+        )
+    if settings.execution_platform == "agent-platform":
+        return GoogleCloudClients(
+            **clients,
+            agent_platform=GoogleAgentPlatformRestQueryClient(
+                project=settings.project,
+                region=settings.region,
+                bucket=clients["storage"].bucket(settings.bucket_name),
             ),
         )
     from google.cloud.batch_v1 import BatchServiceClient
@@ -294,6 +354,11 @@ def create_google_cloud_control_client(settings: GoogleCloudSettings) -> Control
             },
         )
         if settings.execution_platform == "gke"
+        else AgentPlatformBackend(
+            cast(AgentPlatformQueryClient, clients.agent_platform),
+            agent_resource=settings.agent_resource,
+        )
+        if settings.execution_platform == "agent-platform"
         else CloudBatchBackend(
             cast(BatchClient, clients.batch),
             project=settings.project,

@@ -69,23 +69,63 @@ class GKEReleaseSettings(BaseModel):
         return normalized
 
 
+class AgentGatewayReleaseSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    enabled: bool = False
+    resource: str | None = Field(default=None, min_length=1)
+    policy: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def validate_gateway_dependency(self) -> AgentGatewayReleaseSettings:
+        if self.enabled and (self.resource is None or self.policy is None):
+            raise ValueError("enabled Agent Gateway requires resource and policy")
+        if not self.enabled and (self.resource is not None or self.policy is not None):
+            raise ValueError("disabled Agent Gateway must not contain resource or policy")
+        return self
+
+
+class AgentPlatformReleaseSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str = Field(min_length=1, pattern=r"^[a-z][a-z0-9-]{0,62}$")
+    service_account: str = Field(min_length=3)
+    identity_type: Literal["AGENT_IDENTITY"] = "AGENT_IDENTITY"
+    agent_identity: str | None = Field(default=None, min_length=1)
+    resource: str | None = Field(default=None, min_length=1)
+    gateway: AgentGatewayReleaseSettings | None = None
+
+    @model_validator(mode="after")
+    def validate_resource(self) -> AgentPlatformReleaseSettings:
+        if self.resource is not None and (
+            not self.resource.startswith("projects/")
+            or "/locations/" not in self.resource
+            or "/reasoningEngines/" not in self.resource
+        ):
+            raise ValueError("agent_platform.resource must be a full ReasoningEngine resource")
+        return self
+
+
 class ReleaseConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: Literal["2", "3", "4"] = "4"
+    schema_version: Literal["2", "3", "4", "5"] = "4"
     project_id: str
     region: str
     firestore_location: str
     firestore_database: str = Field(pattern=r"^[a-z][a-z0-9-]{2,62}$")
     bucket_name: str
     image: str
-    execution_platform: Literal["cloud-run", "cloud-batch", "gke"] = "cloud-run"
+    legacy_image: str | None = Field(default=None, min_length=1)
+    execution_platform: Literal["cloud-run", "cloud-batch", "gke", "agent-platform"] = "cloud-run"
     enable_cloud_run: bool = True
     enable_cloud_batch: bool = True
     enable_gke: bool = False
+    enable_agent_platform: bool = False
     cloud_run: CloudRunReleaseSettings = Field(default_factory=CloudRunReleaseSettings)
     cloud_batch: CloudBatchReleaseSettings = Field(default_factory=CloudBatchReleaseSettings)
     gke: GKEReleaseSettings | None = None
+    agent_platform: AgentPlatformReleaseSettings | None = None
     task_timeout_seconds: int = Field(default=1800, ge=1, le=86400)
     question_timeout_seconds: int = Field(default=300, ge=1, le=86400)
     task_retries: int = Field(default=0, ge=0, le=0)
@@ -100,7 +140,7 @@ class ReleaseConfig(BaseModel):
         if isinstance(value, dict):
             value = dict(value)
             schema_version = value.get("schema_version", "4")
-            if schema_version not in {"2", "3", "4"}:
+            if schema_version not in {"2", "3", "4", "5"}:
                 raise ValueError(f"unsupported release schema_version: {schema_version}")
             if schema_version == "2" and "execution_platform" not in value:
                 raise ValueError(
@@ -118,9 +158,7 @@ class ReleaseConfig(BaseModel):
             platform = value.get("execution_platform", "cloud-run")
             if platform == "cloud-run" and "cloud_batch" in value:
                 raise ValueError("cloud-run configuration must not contain cloud_batch settings")
-            if platform == "cloud-batch" and (
-                "cloud_run" in value or "job_name" in value
-            ):
+            if platform == "cloud-batch" and ("cloud_run" in value or "job_name" in value):
                 raise ValueError("cloud-batch configuration must not contain Cloud Run settings")
             if platform == "gke":
                 if schema_version != "4":
@@ -137,6 +175,24 @@ class ReleaseConfig(BaseModel):
                     raise ValueError(
                         "gke configuration must not contain Cloud Run or Batch settings"
                     )
+            elif platform == "agent-platform":
+                if schema_version != "5":
+                    raise ValueError(
+                        "execution_platform agent-platform requires release schema_version 5"
+                    )
+                if "agent_platform" not in value:
+                    raise ValueError(
+                        "execution_platform agent-platform requires agent_platform settings"
+                    )
+                if any(
+                    key in value for key in ("cloud_run", "job_name", "cloud_batch", "batch", "gke")
+                ):
+                    raise ValueError(
+                        "agent-platform configuration must not contain Cloud Run, Batch, or "
+                        "GKE settings"
+                    )
+            elif "legacy_image" in value:
+                raise ValueError("legacy_image is only valid for agent-platform releases")
             elif "gke" in value:
                 raise ValueError(f"{platform} configuration must not contain gke settings")
             legacy = sorted(
@@ -168,7 +224,12 @@ class ReleaseConfig(BaseModel):
             raise ValueError("vertex_region is required")
         if not self.claude_model.startswith("claude-"):
             raise ValueError("claude_model must be a Claude Vertex AI model ID")
-        if not self.enable_cloud_run and not self.enable_cloud_batch and not self.enable_gke:
+        if (
+            not self.enable_cloud_run
+            and not self.enable_cloud_batch
+            and not self.enable_gke
+            and not self.enable_agent_platform
+        ):
             raise ValueError("at least one execution platform enable flag must be true")
         if self.execution_platform == "cloud-run" and not self.enable_cloud_run:
             raise ValueError("execution_platform cloud-run requires enable_cloud_run=true")
@@ -179,6 +240,15 @@ class ReleaseConfig(BaseModel):
                 raise ValueError("execution_platform gke requires enable_gke=true")
             if self.gke is None:
                 raise ValueError("execution_platform gke requires gke settings")
+        if self.execution_platform == "agent-platform":
+            if not self.enable_agent_platform:
+                raise ValueError(
+                    "execution_platform agent-platform requires enable_agent_platform=true"
+                )
+            if self.agent_platform is None:
+                raise ValueError(
+                    "execution_platform agent-platform requires agent_platform settings"
+                )
         forbidden = ("api_key", "password", "secret")
         if any(token in self.model_dump_json().lower() for token in forbidden):
             raise ValueError("release configuration must not contain secrets")
@@ -191,10 +261,12 @@ class ReleaseConfig(BaseModel):
             "firestore_database": self.firestore_database,
             "bucket_name": self.bucket_name,
             "image": self.image,
+            "legacy_image": self.legacy_image or "",
             "execution_platform": self.execution_platform,
             "enable_cloud_run": self.enable_cloud_run,
             "enable_cloud_batch": self.enable_cloud_batch,
             "enable_gke": self.enable_gke,
+            "enable_agent_platform": self.enable_agent_platform,
             "task_timeout_seconds": self.task_timeout_seconds,
             "question_timeout_seconds": self.question_timeout_seconds,
             "retention_days": self.retention_days,
@@ -224,6 +296,20 @@ class ReleaseConfig(BaseModel):
                     "gke_cpu": self.gke.cpu,
                     "gke_memory": self.gke.memory,
                     "gke_job_ttl_seconds": self.gke.job_ttl_seconds,
+                }
+            )
+        if self.execution_platform == "agent-platform" and self.agent_platform is not None:
+            gateway = self.agent_platform.gateway
+            values.update(
+                {
+                    "agent_name": self.agent_platform.name,
+                    "agent_service_account": self.agent_platform.service_account,
+                    "agent_identity_type": self.agent_platform.identity_type,
+                    "agent_identity": self.agent_platform.agent_identity or "",
+                    "agent_resource": self.agent_platform.resource or "",
+                    "agent_gateway_enabled": bool(gateway and gateway.enabled),
+                    "agent_gateway_resource": gateway.resource if gateway else "",
+                    "agent_gateway_policy": gateway.policy if gateway else "",
                 }
             )
         return values

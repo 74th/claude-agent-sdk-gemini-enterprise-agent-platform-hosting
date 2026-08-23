@@ -2,6 +2,10 @@ README.md
 pyproject.toml
 cas_hosting_adapter/__init__.py
 cas_hosting_adapter/agent_adapter.py
+cas_hosting_adapter/agent_platform_backend.py
+cas_hosting_adapter/agent_platform_contract.py
+cas_hosting_adapter/agent_platform_deployment.py
+cas_hosting_adapter/agent_platform_runtime.py
 cas_hosting_adapter/batch_backend.py
 cas_hosting_adapter/cloud_run_backend.py
 cas_hosting_adapter/control_client.py
@@ -50,6 +54,13 @@ scripts/deploy.py
 scripts/validate_terraform.py
 tests/test_agent_adapter.py
 tests/test_agent_job_runtime.py
+tests/test_agent_platform_backend.py
+tests/test_agent_platform_cli.py
+tests/test_agent_platform_contract.py
+tests/test_agent_platform_deployment.py
+tests/test_agent_platform_frontends.py
+tests/test_agent_platform_runtime.py
+tests/test_agent_usage_sample.py
 tests/test_backfill_firestore_ttl.py
 tests/test_chat_cli.py
 tests/test_chat_events.py
@@ -66,6 +77,7 @@ tests/test_factory_and_boundaries.py
 tests/test_firestore_chat_store.py
 tests/test_firestore_codec.py
 tests/test_firestore_live.py
+tests/test_gke_backend.py
 tests/test_google_cloud_live.py
 tests/test_in_memory_chat_store.py
 tests/test_interactive_question_and_tasks.py

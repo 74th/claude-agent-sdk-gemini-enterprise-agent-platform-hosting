@@ -1,0 +1,7 @@
+[
+  {"state": "QUEUED", "name": "queries/fixture-1"},
+  {"state": "RUNNING", "name": "queries/fixture-1"},
+  {"state": "SUCCEEDED", "name": "queries/fixture-1"},
+  {"state": "FAILED", "name": "queries/fixture-1", "error": {"code": "FAILED_PRECONDITION"}},
+  {"state": "CANCELLED", "name": "queries/fixture-1"}
+]

@@ -254,9 +254,10 @@ class ControlClient:
         if target is None:
             self._chat_store.release_reconciliation_lease(run_id, holder)
             return run
+        backend_name = getattr(self._execution_backend, "backend_name", "cloud_run")
         error_code = {
-            RunState.FAILED: "cloud_run_execution_failed",
-            RunState.CANCELLED: "cloud_run_execution_cancelled",
+            RunState.FAILED: f"{backend_name}_execution_failed",
+            RunState.CANCELLED: f"{backend_name}_execution_cancelled",
             RunState.PERSISTENCE_FAILED: "persistence_failed",
         }[target]
         result = self._chat_store.reconcile_terminal(run_id, holder, target, error_code=error_code)

@@ -100,9 +100,7 @@ class ChatService:
         runs: list[Run] = []
         cursor: str | None = None
         while True:
-            page = self._client.list_runs(
-                self.user_id, session_id, cursor=cursor, limit=100
-            )
+            page = self._client.list_runs(self.user_id, session_id, cursor=cursor, limit=100)
             runs.extend(page.runs)
             if page.next_cursor is None:
                 break
@@ -199,9 +197,7 @@ class ChatService:
     def get_session(self, session_id: str) -> Session:
         return self._client.get_session(self.user_id, session_id)
 
-    def list_runs(
-        self, session_id: str, *, cursor: str | None = None, limit: int = 20
-    ) -> RunPage:
+    def list_runs(self, session_id: str, *, cursor: str | None = None, limit: int = 20) -> RunPage:
         return self._client.list_runs(self.user_id, session_id, cursor=cursor, limit=limit)
 
     def events(self, run_id: UUID) -> list[ChatEvent]:
@@ -332,6 +328,16 @@ def create_control_client_from_release_config(path: Path) -> ControlClient:
         retention_days=release.retention_days,
         execution_platform=release.execution_platform,
         image=release.image,
+        agent_resource=(
+            release.agent_platform.resource
+            or f"projects/{release.project_id}/locations/{release.region}/reasoningEngines/"
+            f"{release.agent_platform.name}"
+            if release.agent_platform is not None
+            else ""
+        ),
+        agent_service_account=(
+            release.agent_platform.service_account if release.agent_platform is not None else None
+        ),
         batch_job_id_prefix=release.cloud_batch.job_id_prefix,
         batch_machine_type=release.cloud_batch.machine_type,
         batch_cpu_milli=release.cloud_batch.cpu_milli,

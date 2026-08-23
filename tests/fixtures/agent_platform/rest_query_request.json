@@ -1,0 +1,8 @@
+{
+  "contract_version": "1",
+  "run_id": "00000000-0000-4000-8000-000000000001",
+  "context": {
+    "trace_id": "trace-fixture-1",
+    "caller": "fixture-test"
+  }
+}

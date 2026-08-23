@@ -1,0 +1,26 @@
+schema_version: "5"
+execution_platform: agent-platform
+enable_cloud_run: true
+enable_cloud_batch: true
+enable_gke: false
+enable_agent_platform: true
+project_id: nnyn-dev
+region: us-central1
+firestore_location: us-central1
+firestore_database: claude-agent-chat
+bucket_name: nnyn-dev-agent-hosting-poc-us-central1
+image: us-central1-docker.pkg.dev/nnyn-dev/claude-agent/agent-platform@sha256:ccdbc511474b3a0d40dc7fb21dfbd37218e129337f02a5c1626ee291c4a6a8c9
+legacy_image: us-central1-docker.pkg.dev/nnyn-dev/claude-agent/agent@sha256:1a1508b4c1416ca13a2130c38648f38c81cc752116bd7682885f090c8c41b985
+task_timeout_seconds: 1800
+question_timeout_seconds: 300
+retention_days: 30
+log_level: INFO
+vertex_region: us-east5
+claude_model: claude-haiku-4-5@20251001
+agent_platform:
+  name: claude-agent-platform
+  service_account: claude-agent-platform@nnyn-dev.iam.gserviceaccount.com
+  identity_type: AGENT_IDENTITY
+  resource: projects/776113568960/locations/us-central1/reasoningEngines/5830184045782237184
+  gateway:
+    enabled: false
