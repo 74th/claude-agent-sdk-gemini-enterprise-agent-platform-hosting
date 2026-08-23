@@ -1,0 +1,7 @@
+{
+  "input": {
+    "contract_version": "1",
+    "run_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "output_gcs_uri": "gs://example-bucket/agent-platform/query-output.json"
+}

@@ -3,10 +3,74 @@ from pathlib import Path
 import pytest
 
 from cas_hosting_adapter.release_config import (
+    AgentPlatformReleaseSettings,
     GKEReleaseToleration,
     ReleaseConfig,
     load_release_config,
 )
+
+
+def test_agent_platform_example_is_valid_and_uses_fixed_identity() -> None:
+    config = load_release_config(Path("release.agent-platform.example.yaml"))
+    assert config.schema_version == "5"
+    assert config.execution_platform == "agent-platform"
+    assert config.agent_platform is not None
+    assert config.agent_platform.identity_type == "AGENT_IDENTITY"
+    variables = config.terraform_variables()
+    assert variables["agent_identity_type"] == "AGENT_IDENTITY"
+    assert variables["enable_agent_platform"] is True
+
+
+def test_agent_platform_can_preserve_a_separate_legacy_runtime_image() -> None:
+    values = {
+        "schema_version": "5",
+        "execution_platform": "agent-platform",
+        "enable_cloud_run": True,
+        "enable_cloud_batch": True,
+        "enable_agent_platform": True,
+        "project_id": "p",
+        "region": "us-central1",
+        "firestore_location": "us-central1",
+        "firestore_database": "claude-agent-chat",
+        "bucket_name": "bucket",
+        "image": "agent-platform@sha256:new",
+        "legacy_image": "legacy@sha256:old",
+        "agent_platform": {
+            "name": "agent",
+            "service_account": "runtime@example.com",
+        },
+    }
+    config = ReleaseConfig.model_validate(values)
+    assert config.terraform_variables()["legacy_image"] == "legacy@sha256:old"
+
+
+def test_agent_platform_rejects_non_fixed_identity_and_gateway_dependency() -> None:
+    values = {
+        "schema_version": "5",
+        "execution_platform": "agent-platform",
+        "enable_cloud_run": False,
+        "enable_cloud_batch": False,
+        "enable_agent_platform": True,
+        "project_id": "p",
+        "region": "us-central1",
+        "firestore_location": "us-central1",
+        "firestore_database": "claude-agent-chat",
+        "bucket_name": "bucket",
+        "image": "image",
+        "agent_platform": {
+            "name": "agent",
+            "service_account": "runtime@example.com",
+            "identity_type": "SERVICE_ACCOUNT",
+        },
+    }
+    with pytest.raises(ValueError):
+        ReleaseConfig.model_validate(values)
+    with pytest.raises(ValueError, match="requires resource and policy"):
+        AgentPlatformReleaseSettings(
+            name="agent",
+            service_account="runtime@example.com",
+            gateway={"enabled": True},
+        )
 
 
 def test_example_release_config_is_valid() -> None:
@@ -51,15 +115,27 @@ def test_release_config_rejects_legacy_retention_fields_with_migration_error() -
 
 def test_release_config_rejects_location_mismatch() -> None:
     with pytest.raises(ValueError, match="must match"):
-        ReleaseConfig(project_id="p", region="us-central1", firestore_location="asia-northeast1",
-                      firestore_database="claude-agent-chat", bucket_name="bucket", image="image")
+        ReleaseConfig(
+            project_id="p",
+            region="us-central1",
+            firestore_location="asia-northeast1",
+            firestore_database="claude-agent-chat",
+            bucket_name="bucket",
+            image="image",
+        )
 
 
 @pytest.mark.parametrize("database", ["", "(default)", "INVALID_DATABASE"])
 def test_release_config_rejects_default_or_invalid_firestore_database(database: str) -> None:
     with pytest.raises(ValueError):
-        ReleaseConfig(project_id="p", region="us-central1", firestore_location="us-central1",
-                      firestore_database=database, bucket_name="bucket", image="image")
+        ReleaseConfig(
+            project_id="p",
+            region="us-central1",
+            firestore_location="us-central1",
+            firestore_database=database,
+            bucket_name="bucket",
+            image="image",
+        )
 
 
 def test_release_config_rejects_unsupported_platform_and_mixed_settings() -> None:

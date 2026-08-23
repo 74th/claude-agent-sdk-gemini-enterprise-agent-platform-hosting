@@ -1,0 +1,25 @@
+schema_version: "5"
+execution_platform: agent-platform
+enable_cloud_run: true
+enable_cloud_batch: true
+enable_gke: false
+enable_agent_platform: true
+project_id: nnyn-dev
+region: us-central1
+firestore_location: us-central1
+firestore_database: claude-agent-chat
+bucket_name: nnyn-dev-agent-hosting-poc-us-central1
+image: us-central1-docker.pkg.dev/nnyn-dev/claude-agent/agent-platform@sha256:replace-with-digest
+task_timeout_seconds: 1800
+question_timeout_seconds: 300
+retention_days: 30
+log_level: INFO
+vertex_region: us-east5
+claude_model: claude-haiku-4-5@20251001
+agent_platform:
+  name: claude-agent-platform
+  service_account: claude-agent-platform@nnyn-dev.iam.gserviceaccount.com
+  identity_type: AGENT_IDENTITY
+  # Agent Identity is returned by the API after creation; do not add keys here.
+  gateway:
+    enabled: false

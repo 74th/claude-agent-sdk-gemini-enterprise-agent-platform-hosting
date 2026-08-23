@@ -1,0 +1,1370 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.8",
+  "serial": 124,
+  "lineage": "7a9fd9f5-1749-aa2a-88ea-9cd0f1d0aae4",
+  "outputs": {},
+  "resources": [
+    {
+      "mode": "data",
+      "type": "google_project",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "auto_create_network": null,
+            "billing_account": "001EE2-267952-20C5EB",
+            "deletion_policy": "PREVENT",
+            "effective_labels": {
+              "generative-language": "enabled"
+            },
+            "folder_id": null,
+            "id": "projects/nnyn-dev",
+            "labels": {
+              "generative-language": "enabled"
+            },
+            "name": "nnyn-dev",
+            "number": "776113568960",
+            "org_id": null,
+            "project_id": "nnyn-dev",
+            "tags": null,
+            "terraform_labels": {
+              "generative-language": "enabled"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_artifact_registry_repository",
+      "name": "images",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "cleanup_policies": [],
+            "cleanup_policy_dry_run": false,
+            "create_time": "2026-08-11T02:22:07.024110Z",
+            "description": "",
+            "docker_config": [],
+            "effective_labels": {
+              "goog-terraform-provisioned": "true"
+            },
+            "format": "DOCKER",
+            "id": "projects/nnyn-dev/locations/us-central1/repositories/claude-agent",
+            "kms_key_name": "",
+            "labels": {},
+            "location": "us-central1",
+            "maven_config": [],
+            "mode": "STANDARD_REPOSITORY",
+            "name": "claude-agent",
+            "project": "nnyn-dev",
+            "remote_repository_config": [],
+            "repository_id": "claude-agent",
+            "terraform_labels": {
+              "goog-terraform-provisioned": "true"
+            },
+            "timeouts": null,
+            "update_time": "2026-08-11T02:23:05.497091Z",
+            "virtual_repository_config": [],
+            "vulnerability_scanning_config": [
+              {
+                "enablement_config": "",
+                "enablement_state": "SCANNING_DISABLED",
+                "enablement_state_reason": "API containerscanning.googleapis.com is not enabled."
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_cloud_run_v2_job",
+      "name": "agent",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "annotations": {},
+            "binary_authorization": [],
+            "client": "",
+            "client_version": "",
+            "conditions": [],
+            "create_time": "2026-08-09T04:27:06.822318Z",
+            "creator": "74th.pc@gmail.com",
+            "delete_time": "",
+            "deletion_protection": false,
+            "effective_annotations": {},
+            "effective_labels": {
+              "goog-terraform-provisioned": "true"
+            },
+            "etag": "\"CNSq6tMGENi57C8/cHJvamVjdHMvbm55bi1kZXYvbG9jYXRpb25zL3VzLWNlbnRyYWwxL2pvYnMvdGVzdC1jbGF1ZGVzZGstY2xvdWRydW4\"",
+            "execution_count": 31,
+            "expire_time": "",
+            "generation": "12",
+            "id": "projects/nnyn-dev/locations/us-central1/jobs/test-claudesdk-cloudrun",
+            "labels": {},
+            "last_modifier": "74th.pc@gmail.com",
+            "latest_created_execution": [
+              {
+                "completion_time": "2026-08-11T01:57:27.481389Z",
+                "create_time": "2026-08-11T01:55:09.351063Z",
+                "name": "test-claudesdk-cloudrun-xpqnd"
+              }
+            ],
+            "launch_stage": "GA",
+            "location": "us-central1",
+            "name": "test-claudesdk-cloudrun",
+            "observed_generation": "12",
+            "project": "nnyn-dev",
+            "reconciling": false,
+            "template": [
+              {
+                "annotations": {},
+                "labels": {},
+                "parallelism": 0,
+                "task_count": 1,
+                "template": [
+                  {
+                    "containers": [
+                      {
+                        "args": [],
+                        "command": [],
+                        "depends_on": [],
+                        "env": [
+                          {
+                            "name": "ANTHROPIC_VERTEX_PROJECT_ID",
+                            "value": "nnyn-dev",
+                            "value_source": []
+                          },
+                          {
+                            "name": "CLAUDE_CODE_USE_VERTEX",
+                            "value": "1",
+                            "value_source": []
+                          },
+                          {
+                            "name": "CLAUDE_MODEL",
+                            "value": "claude-haiku-4-5@20251001",
+                            "value_source": []
+                          },
+                          {
+                            "name": "CLOUD_ML_REGION",
+                            "value": "us-east5",
+                            "value_source": []
+                          },
+                          {
+                            "name": "FIRESTORE_DATABASE",
+                            "value": "claude-agent-chat",
+                            "value_source": []
+                          },
+                          {
+                            "name": "GOOGLE_CLOUD_PROJECT",
+                            "value": "nnyn-dev",
+                            "value_source": []
+                          },
+                          {
+                            "name": "LOG_LEVEL",
+                            "value": "INFO",
+                            "value_source": []
+                          },
+                          {
+                            "name": "QUESTION_TIMEOUT_SECONDS",
+                            "value": "300",
+                            "value_source": []
+                          },
+                          {
+                            "name": "RUN_RETENTION_DAYS",
+                            "value": "30",
+                            "value_source": []
+                          },
+                          {
+                            "name": "WORKSPACE_BUCKET",
+                            "value": "nnyn-dev-agent-hosting-poc-us-central1",
+                            "value_source": []
+                          }
+                        ],
+                        "image": "us-central1-docker.pkg.dev/nnyn-dev/claude-agent/agent@sha256:1a1508b4c1416ca13a2130c38648f38c81cc752116bd7682885f090c8c41b985",
+                        "name": "",
+                        "ports": [],
+                        "resources": [
+                          {
+                            "limits": {
+                              "cpu": "1000m",
+                              "memory": "512Mi"
+                            }
+                          }
+                        ],
+                        "startup_probe": [],
+                        "volume_mounts": [],
+                        "working_dir": ""
+                      }
+                    ],
+                    "encryption_key": "",
+                    "execution_environment": "EXECUTION_ENVIRONMENT_GEN2",
+                    "gpu_zonal_redundancy_disabled": false,
+                    "max_retries": 0,
+                    "node_selector": [],
+                    "service_account": "claude-job@nnyn-dev.iam.gserviceaccount.com",
+                    "timeout": "1800s",
+                    "volumes": [],
+                    "vpc_access": []
+                  }
+                ]
+              }
+            ],
+            "terminal_condition": [
+              {
+                "execution_reason": "",
+                "last_transition_time": "",
+                "message": "",
+                "reason": "",
+                "revision_reason": "",
+                "severity": "",
+                "state": "CONDITION_SUCCEEDED",
+                "type": "Ready"
+              }
+            ],
+            "terraform_labels": {
+              "goog-terraform-provisioned": "true"
+            },
+            "timeouts": null,
+            "uid": "2c535a69-eeae-44cc-8e3d-8543d13dda95",
+            "update_time": "2026-08-11T03:21:56.100343Z"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required",
+            "google_service_account.job",
+            "google_storage_bucket.workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_database",
+      "name": "chat",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "app_engine_integration_mode": "DISABLED",
+            "cmek_config": [],
+            "concurrency_mode": "PESSIMISTIC",
+            "create_time": "",
+            "database_edition": "STANDARD",
+            "delete_protection_state": "DELETE_PROTECTION_DISABLED",
+            "deletion_policy": "ABANDON",
+            "earliest_version_time": "2026-08-11T02:21:42.954261Z",
+            "etag": "IL7Up8LPl5YDMMnq57XQkJYD",
+            "id": "projects/nnyn-dev/databases/claude-agent-chat",
+            "key_prefix": "",
+            "location_id": "us-central1",
+            "name": "claude-agent-chat",
+            "point_in_time_recovery_enablement": "POINT_IN_TIME_RECOVERY_DISABLED",
+            "project": "nnyn-dev",
+            "tags": null,
+            "timeouts": null,
+            "type": "FIRESTORE_NATIVE",
+            "uid": "5acc5261-a654-41dc-8da1-3ddd4a1863b5",
+            "update_time": "",
+            "version_retention_period": "3600s"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_field",
+      "name": "chat_events_expires_at",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "collection": "events",
+            "database": "claude-agent-chat",
+            "field": "expires_at",
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/events/fields/expires_at",
+            "index_config": [],
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/events/fields/expires_at",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "ttl_config": [
+              {
+                "state": "ACTIVE"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_field",
+      "name": "chat_runs_by_id",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "collection": "runs",
+            "database": "claude-agent-chat",
+            "field": "id",
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/fields/id",
+            "index_config": [
+              {
+                "indexes": [
+                  {
+                    "array_config": "",
+                    "order": "ASCENDING",
+                    "query_scope": "COLLECTION_GROUP"
+                  }
+                ]
+              }
+            ],
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/fields/id",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "ttl_config": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_field",
+      "name": "chat_runs_expires_at",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "collection": "runs",
+            "database": "claude-agent-chat",
+            "field": "expires_at",
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/fields/expires_at",
+            "index_config": [],
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/fields/expires_at",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "ttl_config": [
+              {
+                "state": "ACTIVE"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_field",
+      "name": "chat_sessions_expires_at",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "collection": "sessions",
+            "database": "claude-agent-chat",
+            "field": "expires_at",
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/sessions/fields/expires_at",
+            "index_config": [],
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/sessions/fields/expires_at",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "ttl_config": [
+              {
+                "state": "ACTIVE"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_index",
+      "name": "chat_events_by_sequence",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "api_scope": "ANY_API",
+            "collection": "events",
+            "database": "claude-agent-chat",
+            "density": "SPARSE_ALL",
+            "fields": [
+              {
+                "array_config": "",
+                "field_path": "sequence",
+                "order": "ASCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "id",
+                "order": "ASCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "__name__",
+                "order": "ASCENDING",
+                "vector_config": []
+              }
+            ],
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/events/indexes/CICAgJiUpoMK",
+            "multikey": false,
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/events/indexes/CICAgJiUpoMK",
+            "project": "nnyn-dev",
+            "query_scope": "COLLECTION_GROUP",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_index",
+      "name": "chat_runs_by_created",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "api_scope": "ANY_API",
+            "collection": "runs",
+            "database": "claude-agent-chat",
+            "density": "SPARSE_ALL",
+            "fields": [
+              {
+                "array_config": "",
+                "field_path": "created_at",
+                "order": "ASCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "id",
+                "order": "ASCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "__name__",
+                "order": "ASCENDING",
+                "vector_config": []
+              }
+            ],
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/indexes/CICAgJj7z4EK",
+            "multikey": false,
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/runs/indexes/CICAgJj7z4EK",
+            "project": "nnyn-dev",
+            "query_scope": "COLLECTION",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_firestore_index",
+      "name": "chat_sessions_by_updated",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "api_scope": "ANY_API",
+            "collection": "sessions",
+            "database": "claude-agent-chat",
+            "density": "SPARSE_ALL",
+            "fields": [
+              {
+                "array_config": "",
+                "field_path": "updated_at",
+                "order": "DESCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "id",
+                "order": "DESCENDING",
+                "vector_config": []
+              },
+              {
+                "array_config": "",
+                "field_path": "__name__",
+                "order": "DESCENDING",
+                "vector_config": []
+              }
+            ],
+            "id": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/sessions/indexes/CICAgOjXh4EK",
+            "multikey": false,
+            "name": "projects/nnyn-dev/databases/claude-agent-chat/collectionGroups/sessions/indexes/CICAgOjXh4EK",
+            "project": "nnyn-dev",
+            "query_scope": "COLLECTION",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "google_firestore_database.chat",
+            "google_project_service.required"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "control_batch_jobs_editor",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/batch.jobsEditor/serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/batch.jobsEditor"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.control"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "control_firestore",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/datastore.user/serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/datastore.user"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.control"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "control_run_developer",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/run.developer/serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/run.developer"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.control"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "gke_firestore",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/datastore.user/principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "member": "principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "project": "nnyn-dev",
+            "role": "roles/datastore.user"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.google_project.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "gke_vertex_ai_user",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/aiplatform.user/principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "member": "principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "project": "nnyn-dev",
+            "role": "roles/aiplatform.user"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.google_project.current"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "job_artifact_reader",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/artifactregistry.reader/serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/artifactregistry.reader"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.job"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "job_firestore",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/datastore.user/serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/datastore.user"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.job"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_iam_member",
+      "name": "job_vertex_ai_user",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYvPBPxVk=",
+            "id": "nnyn-dev/roles/aiplatform.user/serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "role": "roles/aiplatform.user"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.job"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_project_service",
+      "name": "required",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": "aiplatform.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/aiplatform.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "aiplatform.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "artifactregistry.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/artifactregistry.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "artifactregistry.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "batch.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/batch.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "batch.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "container.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/container.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "container.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "firestore.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/firestore.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "firestore.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "run.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/run.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "run.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        },
+        {
+          "index_key": "storage.googleapis.com",
+          "schema_version": 0,
+          "attributes": {
+            "disable_dependent_services": null,
+            "disable_on_destroy": false,
+            "id": "nnyn-dev/storage.googleapis.com",
+            "project": "nnyn-dev",
+            "service": "storage.googleapis.com",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDAsInJlYWQiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjoxMjAwMDAwMDAwMDAwfX0="
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_service_account",
+      "name": "control",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "account_id": "claude-control",
+            "create_ignore_already_exists": null,
+            "description": "",
+            "disabled": false,
+            "display_name": "",
+            "email": "claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "id": "projects/nnyn-dev/serviceAccounts/claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "name": "projects/nnyn-dev/serviceAccounts/claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "unique_id": "101578029847198526625"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDB9fQ=="
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_service_account",
+      "name": "job",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "account_id": "claude-job",
+            "create_ignore_already_exists": null,
+            "description": "",
+            "disabled": false,
+            "display_name": "",
+            "email": "claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "id": "projects/nnyn-dev/serviceAccounts/claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "name": "projects/nnyn-dev/serviceAccounts/claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "project": "nnyn-dev",
+            "timeouts": null,
+            "unique_id": "109892825228021385796"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMDB9fQ=="
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_service_account_iam_member",
+      "name": "control_batch_job_user",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "condition": [],
+            "etag": "BwZYlczxIL4=",
+            "id": "projects/nnyn-dev/serviceAccounts/claude-job@nnyn-dev.iam.gserviceaccount.com/roles/iam.serviceAccountUser/serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-control@nnyn-dev.iam.gserviceaccount.com",
+            "role": "roles/iam.serviceAccountUser",
+            "service_account_id": "projects/nnyn-dev/serviceAccounts/claude-job@nnyn-dev.iam.gserviceaccount.com"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.control",
+            "google_service_account.job"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_storage_bucket",
+      "name": "workspace",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 3,
+          "attributes": {
+            "autoclass": [],
+            "cors": [],
+            "custom_placement_config": [],
+            "default_event_based_hold": false,
+            "effective_labels": {},
+            "enable_object_retention": false,
+            "encryption": [],
+            "force_destroy": false,
+            "hierarchical_namespace": [
+              {
+                "enabled": false
+              }
+            ],
+            "id": "nnyn-dev-agent-hosting-poc-us-central1",
+            "ip_filter": [],
+            "labels": {},
+            "lifecycle_rule": [
+              {
+                "action": [
+                  {
+                    "storage_class": "",
+                    "type": "Delete"
+                  }
+                ],
+                "condition": [
+                  {
+                    "age": 30,
+                    "created_before": "",
+                    "custom_time_before": "",
+                    "days_since_custom_time": 0,
+                    "days_since_noncurrent_time": 0,
+                    "matches_prefix": [],
+                    "matches_storage_class": [],
+                    "matches_suffix": [],
+                    "noncurrent_time_before": "",
+                    "num_newer_versions": 0,
+                    "send_age_if_zero": false,
+                    "send_days_since_custom_time_if_zero": false,
+                    "send_days_since_noncurrent_time_if_zero": false,
+                    "send_num_newer_versions_if_zero": false,
+                    "with_state": "ANY"
+                  }
+                ]
+              }
+            ],
+            "location": "US-CENTRAL1",
+            "logging": [],
+            "name": "nnyn-dev-agent-hosting-poc-us-central1",
+            "project": "nnyn-dev",
+            "project_number": 776113568960,
+            "public_access_prevention": "inherited",
+            "requester_pays": false,
+            "retention_policy": [],
+            "rpo": null,
+            "self_link": "https://www.googleapis.com/storage/v1/b/nnyn-dev-agent-hosting-poc-us-central1",
+            "soft_delete_policy": [
+              {
+                "effective_time": "2026-08-01T08:36:47.435Z",
+                "retention_duration_seconds": 604800
+              }
+            ],
+            "storage_class": "STANDARD",
+            "terraform_labels": {},
+            "time_created": "2026-08-01T08:36:47.435Z",
+            "timeouts": null,
+            "uniform_bucket_level_access": true,
+            "updated": "2026-08-10T02:35:29.465Z",
+            "url": "gs://nnyn-dev-agent-hosting-poc-us-central1",
+            "versioning": [],
+            "website": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsInJlYWQiOjI0MDAwMDAwMDAwMCwidXBkYXRlIjoyNDAwMDAwMDAwMDB9LCJzY2hlbWFfdmVyc2lvbiI6IjMifQ=="
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_storage_bucket_iam_member",
+      "name": "gke_workspace",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "b/nnyn-dev-agent-hosting-poc-us-central1",
+            "condition": [],
+            "etag": "CAc=",
+            "id": "b/nnyn-dev-agent-hosting-poc-us-central1/roles/storage.objectUser/principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "member": "principal://iam.googleapis.com/projects/776113568960/locations/global/workloadIdentityPools/nnyn-dev.svc.id.goog/subject/ns/claude-agent/sa/claude-agent",
+            "role": "roles/storage.objectUser"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.google_project.current",
+            "google_storage_bucket.workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "google_storage_bucket_iam_member",
+      "name": "job_workspace",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "b/nnyn-dev-agent-hosting-poc-us-central1",
+            "condition": [],
+            "etag": "CAc=",
+            "id": "b/nnyn-dev-agent-hosting-poc-us-central1/roles/storage.objectUser/serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "member": "serviceAccount:claude-job@nnyn-dev.iam.gserviceaccount.com",
+            "role": "roles/storage.objectUser"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "google_service_account.job",
+            "google_storage_bucket.workspace"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "kubernetes_namespace_v1",
+      "name": "agent",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "id": "claude-agent",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "claude-agent",
+                "resource_version": "1786329328167359013",
+                "uid": "e735703c-841f-4c72-97af-76f3d6bfb15c"
+              }
+            ],
+            "timeouts": null,
+            "wait_for_default_service_account": false
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "Namespace",
+            "name": "claude-agent"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ=="
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "kubernetes_service_account_v1",
+      "name": "agent",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "automount_service_account_token": true,
+            "default_secret_name": "",
+            "id": "claude-agent/claude-agent",
+            "image_pull_secret": [],
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "claude-agent",
+                "namespace": "claude-agent",
+                "resource_version": "1786329328308175001",
+                "uid": "d54cfd9d-e32f-4e7d-9770-d88dbc0b0989"
+              }
+            ],
+            "secret": [],
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 1,
+          "identity": {
+            "api_version": "v1",
+            "kind": "ServiceAccount",
+            "name": "claude-agent",
+            "namespace": "claude-agent"
+          },
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjozMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "kubernetes_namespace_v1.agent"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "execution_platform_validation",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "026a1b85-8542-ba47-fe46-b9efe7baf595",
+            "input": {
+              "value": "cloud-run",
+              "type": "string"
+            },
+            "output": {
+              "value": "cloud-run",
+              "type": "string"
+            },
+            "triggers_replace": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    }
+  ],
+  "check_results": [
+    {
+      "object_kind": "resource",
+      "config_addr": "terraform_data.execution_platform_validation",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "terraform_data.execution_platform_validation",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.task_timeout_seconds",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.task_timeout_seconds",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.execution_platform",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.execution_platform",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.question_timeout_seconds",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.question_timeout_seconds",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.retention_days",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.retention_days",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.batch_cpu_milli",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.batch_cpu_milli",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.batch_job_id_prefix",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.batch_job_id_prefix",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.gke_ksa_name",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.gke_ksa_name",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.firestore_database",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.firestore_database",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.gke_job_ttl_seconds",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.gke_job_ttl_seconds",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.batch_memory_mib",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.batch_memory_mib",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "object_kind": "var",
+      "config_addr": "var.gke_namespace",
+      "status": "pass",
+      "objects": [
+        {
+          "object_addr": "var.gke_namespace",
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

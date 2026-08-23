@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1
+ENV AGENT_PLATFORM_AUTO_CONFIGURE=1
+
+COPY pyproject.toml uv.lock ./
+COPY cas_hosting_adapter ./cas_hosting_adapter
+COPY example ./example
+RUN pip install --no-cache-dir .
+
+RUN useradd --create-home --uid 10001 appuser
+USER 10001
+EXPOSE 8080
+
+CMD ["uvicorn", "cas_hosting_adapter.agent_platform_runtime:app", "--host", "0.0.0.0", "--port", "8080"]

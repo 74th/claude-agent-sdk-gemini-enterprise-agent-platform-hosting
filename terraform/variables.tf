@@ -4,8 +4,8 @@ variable "execution_platform" {
   description = "Runtime backend metadata; resource creation is controlled by enable flags."
   default     = "cloud-run"
   validation {
-    condition     = contains(["cloud-run", "cloud-batch", "gke"], var.execution_platform)
-    error_message = "execution_platform must be cloud-run, cloud-batch, or gke."
+    condition     = contains(["cloud-run", "cloud-batch", "gke", "agent-platform"], var.execution_platform)
+    error_message = "execution_platform must be cloud-run, cloud-batch, gke, or agent-platform."
   }
 }
 variable "enable_cloud_run" {
@@ -22,6 +22,50 @@ variable "enable_gke" {
   type        = bool
   description = "Create only the existing-cluster namespace, KSA, and direct principal IAM for GKE Jobs."
   default     = false
+}
+variable "enable_agent_platform" {
+  type        = bool
+  description = "Enable Agent Hosting API, Agent Identity runtime IAM, and Agent Platform orchestration."
+  default     = false
+}
+variable "agent_name" {
+  type        = string
+  description = "Stable display/name suffix for the BYOC Agent managed by the Python deployer."
+  default     = "claude-agent-platform"
+}
+variable "agent_service_account" {
+  type        = string
+  description = "Runtime service account used by the BYOC Agent."
+  default     = ""
+}
+variable "agent_identity_type" {
+  type    = string
+  default = "AGENT_IDENTITY"
+  validation {
+    condition     = var.agent_identity_type == "AGENT_IDENTITY"
+    error_message = "Agent Platform deployments must use identity_type AGENT_IDENTITY."
+  }
+}
+variable "agent_identity" {
+  type     = string
+  default  = ""
+  nullable = false
+}
+variable "agent_resource" {
+  type    = string
+  default = ""
+}
+variable "agent_gateway_enabled" {
+  type    = bool
+  default = false
+}
+variable "agent_gateway_resource" {
+  type    = string
+  default = ""
+}
+variable "agent_gateway_policy" {
+  type    = string
+  default = ""
 }
 variable "region" {
   type    = string
@@ -127,6 +171,11 @@ variable "gke_job_ttl_seconds" {
   }
 }
 variable "image" { type = string }
+variable "legacy_image" {
+  type        = string
+  description = "Existing legacy runtime image to preserve while Agent Platform uses image."
+  default     = ""
+}
 variable "task_timeout_seconds" {
   type    = number
   default = 1800

@@ -12,13 +12,15 @@ provider "google" {
 }
 
 provider "kubernetes" {
-  config_path    = coalesce(var.gke_kubeconfig, pathexpand("~/.kube/config"))
-  config_context = var.gke_kube_context
+  config_path    = var.enable_gke ? coalesce(var.gke_kubeconfig, pathexpand("~/.kube/config")) : ""
+  config_context = var.enable_gke ? var.gke_kube_context : ""
 }
 
 locals {
   legacy_execution_enabled = var.enable_cloud_run || var.enable_cloud_batch
+  control_runtime_enabled  = local.legacy_execution_enabled || var.enable_agent_platform
   gke_principal            = "principal://iam.googleapis.com/projects/${data.google_project.current.number}/locations/global/workloadIdentityPools/${var.project_id}.svc.id.goog/subject/ns/${var.gke_namespace}/sa/${var.gke_ksa_name}"
+  agent_identity_principal = "principal://agents.global.proj-${data.google_project.current.number}.system.id.goog/resources/aiplatform/${var.agent_resource}"
 }
 
 data "google_project" "current" {
@@ -34,7 +36,8 @@ resource "terraform_data" "execution_platform_validation" {
         (var.execution_platform == "cloud-run" && var.enable_cloud_run)
         || (var.execution_platform == "cloud-batch" && var.enable_cloud_batch)
         || (var.execution_platform == "gke" && var.enable_gke)
-      ) && (var.enable_cloud_run || var.enable_cloud_batch || var.enable_gke)
+        || (var.execution_platform == "agent-platform" && var.enable_agent_platform)
+      ) && (var.enable_cloud_run || var.enable_cloud_batch || var.enable_gke || var.enable_agent_platform)
       error_message = "execution_platform must refer to an enabled platform and at least one platform must be enabled."
     }
   }
@@ -45,7 +48,10 @@ resource "google_project_service" "required" {
     ["firestore.googleapis.com", "storage.googleapis.com", "artifactregistry.googleapis.com", "aiplatform.googleapis.com"],
     var.enable_cloud_run ? ["run.googleapis.com"] : [],
     var.enable_cloud_batch ? ["batch.googleapis.com"] : [],
-    var.enable_gke ? ["container.googleapis.com"] : []
+    # Keep the already-enabled GKE API while Agent Platform is rolled out.
+    # GKE resources are intentionally out of scope for this release.
+    (var.enable_gke || var.execution_platform == "agent-platform") ? ["container.googleapis.com"] : [],
+    var.enable_agent_platform && var.agent_gateway_enabled ? ["networkservices.googleapis.com", "iap.googleapis.com"] : []
   ))
   project            = var.project_id
   service            = each.value
@@ -57,6 +63,20 @@ resource "google_artifact_registry_repository" "images" {
   repository_id = var.repository_id
   format        = "DOCKER"
   depends_on    = [google_project_service.required]
+}
+
+resource "google_artifact_registry_repository_iam_member" "agent_platform_service_agent_reader" {
+  count      = var.enable_agent_platform ? 1 : 0
+  repository = google_artifact_registry_repository.images.name
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:service-${data.google_project.current.number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com"
+}
+
+resource "google_storage_bucket_iam_member" "agent_platform_service_agent_workspace" {
+  count  = var.enable_agent_platform ? 1 : 0
+  bucket = google_storage_bucket.workspace.name
+  role   = "roles/storage.objectUser"
+  member = "serviceAccount:service-${data.google_project.current.number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com"
 }
 
 resource "google_storage_bucket" "workspace" {
@@ -206,7 +226,7 @@ resource "google_cloud_run_v2_job" "agent" {
       timeout         = "${var.task_timeout_seconds}s"
       service_account = google_service_account.job[0].email
       containers {
-        image = var.image
+        image = var.legacy_image != "" ? var.legacy_image : var.image
         # Claude Agent SDK obtains short-lived credentials from this Job's service
         # account and sends inference requests to Vertex AI; no API key is injected.
         env {
@@ -259,13 +279,19 @@ resource "google_cloud_run_v2_job" "agent" {
 # API, service identities, and shared data plane rather than a static Job.
 
 resource "google_service_account" "control" {
-  count      = local.legacy_execution_enabled ? 1 : 0
+  count      = local.control_runtime_enabled ? 1 : 0
   account_id = "claude-control"
 }
 
 resource "google_service_account" "job" {
   count      = local.legacy_execution_enabled ? 1 : 0
   account_id = "claude-job"
+}
+
+resource "google_service_account" "agent_runtime" {
+  count        = var.enable_agent_platform ? 1 : 0
+  account_id   = "claude-agent-platform"
+  display_name = "Agent Platform BYOC runtime"
 }
 
 resource "google_project_iam_member" "control_run_developer" {
@@ -290,18 +316,21 @@ resource "google_service_account_iam_member" "control_batch_job_user" {
 }
 
 resource "google_project_iam_member" "control_firestore" {
+  count   = local.control_runtime_enabled ? 1 : 0
   project = var.project_id
   role    = "roles/datastore.user"
   member  = "serviceAccount:${google_service_account.control[0].email}"
 }
 
 resource "google_project_iam_member" "job_firestore" {
+  count   = local.legacy_execution_enabled ? 1 : 0
   project = var.project_id
   role    = "roles/datastore.user"
   member  = "serviceAccount:${google_service_account.job[0].email}"
 }
 
 resource "google_project_iam_member" "job_artifact_reader" {
+  count   = local.legacy_execution_enabled ? 1 : 0
   project = var.project_id
   role    = "roles/artifactregistry.reader"
   member  = "serviceAccount:${google_service_account.job[0].email}"
@@ -310,15 +339,80 @@ resource "google_project_iam_member" "job_artifact_reader" {
 # Required by the Job service account to invoke the Claude partner model through
 # Vertex AI.  This is intentionally the least-privileged predefined Vertex role.
 resource "google_project_iam_member" "job_vertex_ai_user" {
+  count   = local.legacy_execution_enabled ? 1 : 0
   project = var.project_id
   role    = "roles/aiplatform.user"
   member  = "serviceAccount:${google_service_account.job[0].email}"
 }
 
 resource "google_storage_bucket_iam_member" "job_workspace" {
+  count  = local.legacy_execution_enabled ? 1 : 0
   bucket = google_storage_bucket.workspace.name
   role   = "roles/storage.objectUser"
   member = "serviceAccount:${google_service_account.job[0].email}"
+}
+
+# BYOC runtime permissions are intentionally limited to the existing data
+# plane and Vertex inference. Agent Identity itself is created/read by the
+# Python Agent Platform API adapter after Terraform succeeds.
+resource "google_project_iam_member" "agent_runtime_firestore" {
+  count   = var.enable_agent_platform ? 1 : 0
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = "serviceAccount:${google_service_account.agent_runtime[0].email}"
+}
+
+resource "google_storage_bucket_iam_member" "agent_runtime_workspace" {
+  count  = var.enable_agent_platform ? 1 : 0
+  bucket = google_storage_bucket.workspace.name
+  role   = "roles/storage.objectUser"
+  member = "serviceAccount:${google_service_account.agent_runtime[0].email}"
+}
+
+# Agent Identity is the runtime principal for Agent Hosting. It must be able
+# to read/write the same durable workspace and access the existing Firestore
+# and Vertex data plane; the BYOC runtime service account is not the caller for
+# Agent Hosting requests.
+resource "google_storage_bucket_iam_member" "agent_identity_workspace" {
+  count  = var.enable_agent_platform && var.agent_resource != "" ? 1 : 0
+  bucket = google_storage_bucket.workspace.name
+  role   = "roles/storage.objectUser"
+  member = local.agent_identity_principal
+}
+
+resource "google_project_iam_member" "agent_identity_firestore" {
+  count   = var.enable_agent_platform && var.agent_resource != "" ? 1 : 0
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = local.agent_identity_principal
+}
+
+resource "google_project_iam_member" "agent_identity_vertex" {
+  count   = var.enable_agent_platform && var.agent_resource != "" ? 1 : 0
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = local.agent_identity_principal
+}
+
+resource "google_project_iam_member" "agent_identity_service_usage" {
+  count   = var.enable_agent_platform && var.agent_resource != "" ? 1 : 0
+  project = var.project_id
+  role    = "roles/serviceusage.serviceUsageConsumer"
+  member  = local.agent_identity_principal
+}
+
+resource "google_project_iam_member" "agent_runtime_vertex" {
+  count   = var.enable_agent_platform ? 1 : 0
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = "serviceAccount:${google_service_account.agent_runtime[0].email}"
+}
+
+resource "google_project_iam_member" "agent_runtime_service_usage" {
+  count   = var.enable_agent_platform ? 1 : 0
+  project = var.project_id
+  role    = "roles/serviceusage.serviceUsageConsumer"
+  member  = "serviceAccount:${google_service_account.agent_runtime[0].email}"
 }
 
 # GKE uses the cluster's Workload Identity Federation principal directly.
